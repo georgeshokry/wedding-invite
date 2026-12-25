@@ -611,36 +611,30 @@ html[lang="ar"] .verse-line {
   animation: rise 0.8s ease both;
 }
 
-.otp-lock-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 5.4rem;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.otp-lock-bg svg {
-  width: 14.5rem;
-  height: auto;
-  overflow: visible;
-  opacity: 0.5;
-}
-
-.otp-rings {
+.otp-lock-icon {
   position: absolute;
   top: 0;
   left: 50%;
   z-index: 2;
   display: flex;
+  transform: translate(-50%, -50%);
+}
+
+.otp-lock-icon svg {
+  width: 2.75rem;
+  height: auto;
+  overflow: visible;
+}
+
+.otp-rings {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
   gap: 1.35rem;
-  transform: translate(-50%, -50%);
+  margin-top: 0.2rem;
 }
 
 .otp-ring {

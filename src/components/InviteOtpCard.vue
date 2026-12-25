@@ -30,8 +30,8 @@ function onSubmit() {
 </script>
 
 <template>
-  <section class="relative mx-auto w-full max-w-md overflow-visible rounded-[2rem] bg-[#fbf6ee] px-5 pt-12 pb-8 text-center shadow-[0_18px_40px_rgba(74,52,32,0.08)] sm:px-8">
-    <span class="otp-lock-bg" aria-hidden="true">
+  <section class="relative mx-auto w-full max-w-md overflow-visible rounded-[2rem] bg-[#fbf6ee] px-5 pt-10 pb-5 text-center shadow-[0_18px_40px_rgba(74,52,32,0.08)] sm:px-8">
+    <span class="otp-lock-icon" aria-hidden="true">
       <svg viewBox="0 0 160 196">
         <defs>
           <linearGradient id="otp-lock-shackle" x1="0" y1="0" x2="1" y2="1">
@@ -94,28 +94,27 @@ function onSubmit() {
         </g>
       </svg>
     </span>
-    <div
-      class="otp-rings"
-      :class="{ 'is-complete': complete }"
-      dir="ltr"
-      aria-hidden="true"
-      :style="{ '--otp-close': String(closeness) }"
-    >
-      <svg class="otp-ring otp-ring-male" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r="14" />
-        <circle class="otp-ring-inner" cx="24" cy="24" r="10.2" />
-      </svg>
-      <svg class="otp-ring otp-ring-female" viewBox="0 0 48 48">
-        <circle cx="24" cy="27" r="12.4" />
-        <path class="otp-ring-gem" d="M24 6.2 28.4 11.8 24 16.8 19.6 11.8Z" />
-      </svg>
-      <HeartBurst v-if="complete" />
-    </div>
     <h1 class="relative z-10 font-display text-3xl">{{ tx('gateTitle') }}</h1>
-    <p class="relative z-10 mt-4 leading-7 text-[#5b433c]">{{ tx('gateBody') }}</p>
-    <form class="relative z-10 mt-14 text-start" @submit.prevent="onSubmit">
-      <label class="block">
-        <span class="text-sm">{{ tx('otpLabel') }}</span>
+    <p class="relative z-10 mt-2 leading-6 text-[#5b433c]">{{ tx('gateBody') }}</p>
+    <form class="relative z-10 mt-4 text-start" @submit.prevent="onSubmit">
+      <div>
+        <div
+          class="otp-rings"
+          :class="{ 'is-complete': complete }"
+          dir="ltr"
+          aria-hidden="true"
+          :style="{ '--otp-close': String(closeness) }"
+        >
+          <svg class="otp-ring otp-ring-male" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="14" />
+            <circle class="otp-ring-inner" cx="24" cy="24" r="10.2" />
+          </svg>
+          <svg class="otp-ring otp-ring-female" viewBox="0 0 48 48">
+            <circle cx="24" cy="27" r="12.4" />
+            <path class="otp-ring-gem" d="M24 6.2 28.4 11.8 24 16.8 19.6 11.8Z" />
+          </svg>
+          <HeartBurst v-if="complete" />
+        </div>
         <input
           v-model="otp"
           class="mt-2 w-full rounded-2xl border border-[#e2d0b6] bg-white/80 px-4 py-3 text-center text-lg"
@@ -125,10 +124,11 @@ function onSubmit() {
           autocomplete="one-time-code"
           maxlength="6"
           :placeholder="tx('otpPlaceholder')"
+          :aria-label="tx('otpLabel')"
           :aria-invalid="invalid"
         />
-      </label>
-      <button class="btn btn-primary mt-4 min-h-12 w-full px-5 py-3" type="submit" data-otp-submit :disabled="busy" :aria-busy="busy">
+      </div>
+      <button class="btn btn-primary mt-3 min-h-12 w-full px-5 py-3" type="submit" data-otp-submit :disabled="busy" :aria-busy="busy">
         <RingLoader v-if="busy" size="sm" tone="light" />
         <span v-else>{{ tx('openWithOtp') }}</span>
       </button>
