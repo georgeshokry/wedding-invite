@@ -50,7 +50,7 @@ onUnmounted(() => {
         class="min-w-0 rounded-2xl bg-white/50 px-2 py-4"
       >
         <p class="font-display text-3xl tabular-nums">{{ item.value }}</p>
-        <p class="mt-1 text-xs tracking-wide text-[#7a5a45] uppercase">{{ item.label }}</p>
+        <p class="mt-1 text-md tracking-wide text-[#7a5a45] uppercase">{{ item.label }}</p>
       </div>
     </div>
   </section>

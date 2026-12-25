@@ -39,7 +39,7 @@ const { tx } = useLocale()
       <div class="flex items-center gap-2">
         <LocaleToggle
           :show-icon="showAuth"
-          button-class="btn btn-soft bg-white/55 px-3 py-1.5 text-xs tracking-wide backdrop-blur-sm"
+          button-class="btn btn-soft bg-white/55 px-3 py-1.5 text-md tracking-wide backdrop-blur-sm"
         />
         <button
           v-if="showLogin"

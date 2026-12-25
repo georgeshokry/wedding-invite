@@ -144,21 +144,21 @@ defineExpose({ finishEdit })
     <p v-else-if="!invites.length" class="mt-4 text-[#5b433c]">{{ tx('noInvites') }}</p>
     <div v-if="!loading && invites.length" class="mt-5 grid gap-3 sm:grid-cols-3">
       <div class="rounded-2xl bg-[#f4ead7] px-4 py-3">
-        <p class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#7a5a28] uppercase">
+        <p class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#7a5a28] uppercase">
           <AdminIcon name="pending" class="h-4 w-4" />
           {{ tx('pending') }}
         </p>
         <p class="font-display mt-1 text-3xl text-[#7a5a28]">{{ statusCounts.pending }}</p>
       </div>
       <div class="rounded-2xl bg-[#e7f0e4] px-4 py-3">
-        <p class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#2f5a34] uppercase">
+        <p class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#2f5a34] uppercase">
           <AdminIcon name="check" class="h-4 w-4" />
           {{ tx('attendingShort') }}
         </p>
         <p class="font-display mt-1 text-3xl text-[#2f5a34]">{{ statusCounts.attending }}</p>
       </div>
       <div class="rounded-2xl bg-[#f6e4e1] px-4 py-3">
-        <p class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#7a3030] uppercase">
+        <p class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#7a3030] uppercase">
           <AdminIcon name="cancel" class="h-4 w-4" />
           {{ tx('declinedShort') }}
         </p>
@@ -243,7 +243,7 @@ defineExpose({ finishEdit })
               <p v-if="invite.guestNameAr" class="mt-0.5 text-[#5b433c]">{{ invite.guestNameAr }}</p>
             </div>
             <div class="text-end">
-              <p class="text-xs tracking-[0.16em] text-[#9a7340] uppercase">{{ tx('rsvpLabel') }}</p>
+              <p class="text-md tracking-[0.16em] text-[#9a7340] uppercase">{{ tx('rsvpLabel') }}</p>
               <span class="mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm" :class="statusClass(invite)">
                 <AdminIcon :name="invite.rsvpStatus === 'attending' ? 'check' : invite.rsvpStatus === 'declined' ? 'cancel' : 'pending'" class="h-4 w-4" />
                 {{ statusLabel(invite) }}
@@ -253,28 +253,28 @@ defineExpose({ finishEdit })
 
           <dl class="mt-4 grid gap-3 sm:grid-cols-3">
             <div class="rounded-2xl bg-[#fbf6ee] px-3 py-3">
-              <dt class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#9a7340] uppercase">
+              <dt class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#9a7340] uppercase">
                 <AdminIcon :name="invite.gender === 'female' ? 'female' : 'male'" class="h-4 w-4" />
                 {{ tx('gender') }}
               </dt>
               <dd class="mt-1 text-[#2a181c]">{{ invite.gender === 'female' ? tx('female') : invite.gender === 'male' ? tx('male') : '—' }}</dd>
             </div>
             <div class="rounded-2xl bg-[#fbf6ee] px-3 py-3">
-              <dt class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#9a7340] uppercase">
+              <dt class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#9a7340] uppercase">
                 <AdminIcon :name="invite.opened ? 'eye' : 'envelope'" class="h-4 w-4" />
                 {{ tx('inviteVisit') }}
               </dt>
               <dd class="mt-1 text-[#2a181c]">{{ invite.opened ? tx('inviteOpened') : tx('inviteNotOpened') }}</dd>
             </div>
             <div class="rounded-2xl bg-[#fbf6ee] px-3 py-3">
-              <dt class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#9a7340] uppercase">
+              <dt class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#9a7340] uppercase">
                 <AdminIcon name="heart" class="h-4 w-4" />
                 {{ tx('wishesTitle') }}
               </dt>
               <dd class="mt-1 text-[#2a181c]">{{ invite.wished ? tx('inviteWished') : tx('inviteNotWished') }}</dd>
             </div>
             <div class="rounded-2xl bg-[#fbf6ee] px-3 py-3 sm:col-span-3">
-              <dt class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#9a7340] uppercase">
+              <dt class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#9a7340] uppercase">
                 <AdminIcon name="key" class="h-4 w-4" />
                 {{ tx('inviteOtp') }}
               </dt>
@@ -296,7 +296,7 @@ defineExpose({ finishEdit })
               </dd>
             </div>
             <div class="rounded-2xl bg-[#fbf6ee] px-3 py-3 sm:col-span-3">
-              <dt class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#9a7340] uppercase">
+              <dt class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#9a7340] uppercase">
                 <AdminIcon name="link" class="h-4 w-4" />
                 {{ tx('inviteLink') }}
               </dt>
@@ -314,7 +314,7 @@ defineExpose({ finishEdit })
               </dd>
             </div>
             <div class="rounded-2xl bg-[#fbf6ee] px-3 py-3 sm:col-span-3">
-              <dt class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#9a7340] uppercase">
+              <dt class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#9a7340] uppercase">
                 <AdminIcon name="share" class="h-4 w-4" />
                 {{ tx('inviteShare') }}
               </dt>
@@ -334,7 +334,7 @@ defineExpose({ finishEdit })
               </button>
             </div>
             <div class="rounded-2xl bg-[#fbf6ee] px-3 py-3 sm:col-span-3">
-              <dt class="inline-flex items-center gap-1.5 text-xs tracking-[0.16em] text-[#9a7340] uppercase">
+              <dt class="inline-flex items-center gap-1.5 text-md tracking-[0.16em] text-[#9a7340] uppercase">
                 <AdminIcon name="note" class="h-4 w-4" />
                 {{ tx('guestNote') }}
               </dt>

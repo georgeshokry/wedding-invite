@@ -26,7 +26,7 @@ const replied = computed(() => props.invite.rsvpStatus === 'attending' || props.
 const showForm = computed(() => !replied.value || editing.value)
 const replyLabel = computed(() => (props.invite.rsvpStatus === 'declined' ? tx('declined') : tx('attending')))
 const replyEmoji = computed(() => (props.invite.rsvpStatus === 'declined' ? '🤍' : '💍'))
-const labelClass = computed(() => (locale.value === 'ar' ? 'text-sm text-[#9a7340]' : 'text-xs tracking-[0.16em] text-[#9a7340] uppercase'))
+const labelClass = computed(() => (locale.value === 'ar' ? 'text-sm text-[#9a7340]' : 'text-md tracking-[0.16em] text-[#9a7340] uppercase'))
 const headingClass = computed(() => (locale.value === 'ar' ? 'text-center text-base text-[#9a7340]' : 'text-center text-sm tracking-[0.16em] text-[#9a7340] uppercase'))
 const statusClass = computed(() => (props.status === tx('error') ? 'text-error' : 'text-wine'))
 

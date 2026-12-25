@@ -15,7 +15,7 @@ const { locale, tx } = useLocale()
   <section class="paper paper-frame animate-rise overflow-hidden rounded-[2rem] text-center">
     <div class="px-4 pb-16 pt-12 sm:px-12">
       <VerseQuote class="mb-5" />
-      <p class="text-xs tracking-[0.35em] text-[#9a7340] uppercase"><span aria-hidden="true">🤍 </span>{{ tx('together') }}</p>
+      <p class="text-md tracking-[0.35em] text-[#9a7340] uppercase"><span aria-hidden="true">🤍 </span>{{ tx('together') }}</p>
       <h1 class="font-display mt-4 text-4xl leading-tight break-words sm:text-6xl sm:leading-none md:text-7xl">
         {{ wedding.couple.one[locale] }}
         <span class="mx-2 text-3xl text-[#9a7340]">&</span>
