@@ -40,4 +40,4 @@ Connect this GitHub repository to Cloudflare Pages:
 - Build command: `npm run build`
 - Output directory: `dist`
 - Root directory: `/`
-- Node version: 20 or newer
+- Node version: 26.15.1
