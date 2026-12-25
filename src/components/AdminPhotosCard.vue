@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AdminIcon from './AdminIcon.vue'
 import RingLoader from './RingLoader.vue'
 import { useLocale } from '../composables/useLocale'
 import type { WeddingPhotoKind } from '../lib/photos'
@@ -48,12 +49,19 @@ function onChoose(kind: WeddingPhotoKind, event: Event) {
 
 <template>
   <section class="paper mt-6 rounded-[2rem] px-4 py-8 sm:px-6">
-    <h2 class="font-display text-3xl">{{ tx('photosTitle') }}</h2>
+    <h2 class="flex items-center gap-3 font-display text-3xl">
+      <AdminIcon name="image" class="h-7 w-7 shrink-0 text-[#9a7340]" />
+      {{ tx('photosTitle') }}
+    </h2>
     <div class="mt-6 grid gap-6 sm:grid-cols-2">
       <article v-for="photo in photos" :key="photo.kind">
-        <p class="text-sm text-[#5b433c]">{{ photo.title }}</p>
+        <p class="inline-flex items-center gap-1.5 text-sm text-[#5b433c]">
+          <AdminIcon name="image" class="h-4 w-4 text-[#9a7340]" />
+          {{ photo.title }}
+        </p>
         <img :src="photo.src" :alt="photo.title" class="mt-3 h-56 w-full rounded-2xl object-cover" :class="photo.imageClass" />
         <label class="btn btn-secondary mt-3 min-h-11 px-4 py-2 text-sm">
+          <AdminIcon name="upload" class="h-4 w-4" />
           {{ tx('choosePhoto') }}
           <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" @change="onChoose(photo.kind, $event)" />
         </label>
@@ -65,7 +73,10 @@ function onChoose(kind: WeddingPhotoKind, event: Event) {
           @click="emit('save', photo.kind)"
         >
           <RingLoader v-if="saving === photo.kind" size="sm" tone="light" />
-          <span v-else>{{ tx('savePhoto') }}</span>
+          <template v-else>
+            <AdminIcon name="save" class="h-4 w-4" />
+            <span>{{ tx('savePhoto') }}</span>
+          </template>
         </button>
       </article>
     </div>
