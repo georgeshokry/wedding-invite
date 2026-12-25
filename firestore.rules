@@ -18,7 +18,9 @@ service cloud.firestore {
     //   - note: string (required, 0-400)
     //   - opened: bool (required)
     //   - wished: bool (optional on older invites, required on new invites)
-    //   - otp: string (optional on older invites, 6 digits, required on new invites)
+    //   - otp: string (optional, 6 digits when the invitation is created with a code)
+    //     The code is chosen only when the invitation is created. Later updates
+    //     cannot add or change it.
     //   - createdAt: timestamp (required, immutable)
     //   - updatedAt: timestamp (required)
     //
@@ -312,20 +314,18 @@ service cloud.firestore {
         && request.resource.data.note == ''
         && request.resource.data.gender in ['male', 'female']
         && request.resource.data.wished == false
-        && request.resource.data.otp is string
-        && request.resource.data.otp.matches('^[0-9]{6}$')
-        && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.otp)).data.inviteId == inviteId;
+        && (
+          !('otp' in request.resource.data)
+          || (
+            request.resource.data.otp is string
+            && request.resource.data.otp.matches('^[0-9]{6}$')
+            && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.otp)).data.inviteId == inviteId
+          )
+        );
       allow update: if isValidInvite(request.resource.data) && (
         (
           isAdmin()
-          && (
-            request.resource.data.get('otp', '') == resource.data.get('otp', '')
-            || (
-              !('otp' in resource.data)
-              && request.resource.data.otp is string
-              && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.otp)).data.inviteId == inviteId
-            )
-          )
+          && request.resource.data.get('otp', '') == resource.data.get('otp', '')
         )
         || guestInviteUpdate()
         || guestWishLock(inviteId)

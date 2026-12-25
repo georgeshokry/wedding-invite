@@ -19,6 +19,7 @@ import { useLocale } from '../composables/useLocale'
 import type { CopyKey } from '../i18n'
 import { setInvitationAvailable } from '../lib/invitationPresence'
 import { isInviteUnlocked, previewInviteOtp, rememberInviteUnlock } from '../lib/inviteAccess'
+import { playPaperRustle } from '../lib/music'
 import {
   addWish,
   fetchInvite,
@@ -27,6 +28,7 @@ import {
   guestOwnWishVisible,
   markInviteOpened,
   removeOwnWish,
+  isInviteOtp,
   normalizeInviteOtp,
   saveRsvp,
   watchInvite,
@@ -158,13 +160,12 @@ async function load() {
   couplePhoto.value = defaultWeddingPhoto('couple')
   setInvitationAvailable(false)
   const inviteId = String(route.params.inviteId || '')
-  if (!isInviteUnlocked(inviteId)) {
-    needsOtp.value = true
-    loading.value = false
-    return
-  }
   try {
     if (import.meta.env.DEV && inviteId === 'previewguest') {
+      if (!isInviteUnlocked(inviteId)) {
+        needsOtp.value = true
+        return
+      }
       invite.value = {
         id: 'previewguest',
         guestName: 'Ahmed Hassan',
@@ -194,6 +195,10 @@ async function load() {
     if (!loadActive) return
     if (!found) {
       missing.value = true
+      return
+    }
+    if (isInviteOtp(found.otp) && !isInviteUnlocked(inviteId)) {
+      needsOtp.value = true
       return
     }
     try {
@@ -274,11 +279,12 @@ async function unlockInvitation(value: string) {
 async function openInvitation() {
   if (!invite.value || sealing.value) return
   sealing.value = true
+  playPaperRustle()
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.setTimeout(() => {
     opened.value = true
     sealing.value = false
-  }, reduceMotion ? 120 : 5800)
+  }, reduceMotion ? 120 : 6000)
   if (invite.value.id === 'previewguest') return
   try {
     await markInviteOpened(invite.value.id)

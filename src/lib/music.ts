@@ -129,6 +129,22 @@ export async function toggleMute() {
   return getMusicState()
 }
 
+let rustle: HTMLAudioElement | null = null
+
+export function playPaperRustle() {
+  if (muted || typeof window === 'undefined') return
+  if (!rustle) {
+    rustle = new Audio('/sounds/paper-rustle.mp3')
+    rustle.preload = 'auto'
+    rustle.volume = 0.72
+  }
+  rustle.pause()
+  rustle.currentTime = 0
+  void rustle.play().catch(() => {
+    // The envelope still opens if the browser blocks the sound.
+  })
+}
+
 export async function startMusicByDefault() {
   if (!enabled) return false
   muted = false

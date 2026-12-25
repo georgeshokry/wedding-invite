@@ -39,7 +39,6 @@ import {
 } from '../lib/settings'
 import {
   createInvite,
-  ensureInviteOtp,
   inviteShareText,
   removeInvite,
   updateInvite,
@@ -65,13 +64,13 @@ const accountsCard = ref<{ clearEmail: () => void } | null>(null)
 const copiedId = ref('')
 const copiedOtpId = ref('')
 const copyingOtpId = ref('')
-const otpQueue = new Set<string>()
 const invites = ref<Invite[]>([])
 const wishes = ref<Wish[]>([])
 const form = reactive({
   guestName: '',
   guestNameAr: '',
   gender: '' as GuestGender | '',
+  requireOtp: true,
 })
 const detailsForm = reactive(detailsToForm(defaultWeddingDetails()))
 const detailsStatus = ref('')
@@ -151,7 +150,6 @@ function startLiveLists() {
       invites.value = next
       invitesSeen = true
       settle()
-      void fillMissingOtps(next)
     },
     () => {
       error.value = tx('error')
@@ -326,10 +324,12 @@ async function submitInvite() {
       guestNameAr: form.guestNameAr,
       gender: form.gender,
       maxGuests: 1,
+      requireOtp: form.requireOtp,
     })
     form.guestName = ''
     form.guestNameAr = ''
     form.gender = ''
+    form.requireOtp = true
   } catch {
     error.value = tx('error')
   } finally {
@@ -378,20 +378,6 @@ async function copyOtp(invite: Invite) {
     error.value = tx('error')
   } finally {
     copyingOtpId.value = ''
-  }
-}
-
-async function fillMissingOtps(next: Invite[]) {
-  const pending = next.filter((invite) => !otpQueue.has(invite.id))
-  for (const invite of pending) {
-    otpQueue.add(invite.id)
-    try {
-      await ensureInviteOtp(invite.id)
-    } catch {
-      error.value = tx('error')
-    } finally {
-      otpQueue.delete(invite.id)
-    }
   }
 }
 

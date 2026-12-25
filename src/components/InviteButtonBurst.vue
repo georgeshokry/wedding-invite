@@ -29,7 +29,7 @@ function onClick(event: MouseEvent) {
   const target = event.target
   if (!(target instanceof Element)) return
   const button = target.closest('button')
-  if (!(button instanceof HTMLButtonElement) || button.disabled || button.hasAttribute('data-otp-submit')) return
+  if (!(button instanceof HTMLButtonElement) || button.disabled || button.hasAttribute('data-otp-submit') || button.classList.contains('envelope-scene')) return
 
   const rect = button.getBoundingClientRect()
   clearBurst()

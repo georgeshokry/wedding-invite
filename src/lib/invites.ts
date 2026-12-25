@@ -8,6 +8,7 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
   type Timestamp,
@@ -101,9 +102,13 @@ export function inviteUrl(invite: Pick<Invite, 'id'>) {
 export function inviteShareText(invite: Pick<Invite, 'id' | 'otp'>, locale: 'en' | 'ar') {
   const url = inviteUrl(invite)
   if (locale === 'ar') {
-    return `دعوة زفاف جورج ونانسي\n${url}\nرمز الدعوة: ${invite.otp}`
+    return invite.otp
+      ? `دعوة زفاف جورج ونانسي\n${url}\nرمز الدعوة: ${invite.otp}`
+      : `دعوة زفاف جورج ونانسي\n${url}`
   }
-  return `George & Nancy wedding invitation\n${url}\nInvitation code: ${invite.otp}`
+  return invite.otp
+    ? `George & Nancy wedding invitation\n${url}\nInvitation code: ${invite.otp}`
+    : `George & Nancy wedding invitation\n${url}`
 }
 
 function asTimestamp(value: unknown) {
@@ -180,47 +185,6 @@ async function unusedInviteOtp() {
     if (!snapshot.exists()) return otp
   }
   throw new Error('Could not create a unique invitation code.')
-}
-
-export async function ensureInviteOtp(inviteId: string) {
-  const inviteRef = doc(db, 'invites', inviteId)
-  const current = await getDoc(inviteRef)
-  if (!current.exists()) return ''
-  const existing = isInviteOtp(current.data().otp) ? current.data().otp : ''
-  if (existing) {
-    const codeRef = doc(db, 'inviteCodes', existing)
-    const code = await getDoc(codeRef)
-    if (code.exists() && code.data().inviteId === inviteId) return existing
-  }
-
-  const otp = await unusedInviteOtp()
-  await runTransaction(db, async (transaction) => {
-    const inviteSnap = await transaction.get(inviteRef)
-    const codeRef = doc(db, 'inviteCodes', otp)
-    const codeSnap = await transaction.get(codeRef)
-    if (!inviteSnap.exists()) throw new Error('Invitation not found.')
-    if (isInviteOtp(inviteSnap.data().otp)) {
-      const saved = inviteSnap.data().otp
-      const savedRef = doc(db, 'inviteCodes', saved)
-      const savedSnap = await transaction.get(savedRef)
-      if (!savedSnap.exists()) {
-        transaction.set(savedRef, { inviteId, createdAt: serverTimestamp() })
-      }
-      return
-    }
-    if (codeSnap.exists()) throw new Error('Invitation code already exists.')
-    transaction.update(inviteRef, {
-      otp,
-      updatedAt: serverTimestamp(),
-    })
-    transaction.set(codeRef, {
-      inviteId,
-      createdAt: serverTimestamp(),
-    })
-  })
-
-  const saved = await getDoc(inviteRef)
-  return isInviteOtp(saved.data()?.otp) ? String(saved.data()?.otp) : otp
 }
 
 export async function markInviteOpened(inviteId: string) {
@@ -385,9 +349,10 @@ export async function createInvite(input: {
   guestNameAr: string
   gender: GuestGender
   maxGuests: number
+  requireOtp: boolean
 }) {
   const id = createInviteId()
-  const otp = await unusedInviteOtp()
+  const otp = input.requireOtp ? await unusedInviteOtp() : ''
   const invite: Omit<Invite, 'id' | 'createdAt' | 'updatedAt'> = {
     guestName: input.guestName.trim(),
     guestNameAr: input.guestNameAr.trim(),
@@ -402,14 +367,31 @@ export async function createInvite(input: {
     otp,
   }
   const inviteRef = doc(db, 'invites', id)
+  const payload = {
+    guestName: invite.guestName,
+    guestNameAr: invite.guestNameAr,
+    gender: invite.gender,
+    slug: invite.slug,
+    maxGuests: invite.maxGuests,
+    rsvpStatus: invite.rsvpStatus,
+    attendingCount: invite.attendingCount,
+    note: invite.note,
+    opened: invite.opened,
+    wished: invite.wished,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  }
+  if (!otp) {
+    await setDoc(inviteRef, payload)
+    return { id, ...invite }
+  }
   const codeRef = doc(db, 'inviteCodes', otp)
   await runTransaction(db, async (transaction) => {
     const codeSnap = await transaction.get(codeRef)
     if (codeSnap.exists()) throw new Error('Invitation code already exists.')
     transaction.set(inviteRef, {
-      ...invite,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      ...payload,
+      otp,
     })
     transaction.set(codeRef, {
       inviteId: id,

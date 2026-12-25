@@ -50,6 +50,7 @@ const { locale, tx } = useLocale()
       </span>
       <span class="envelope-cast" aria-hidden="true" />
       <span class="envelope-flap">
+        <span class="envelope-flap-back" />
         <span class="envelope-flap-face">
           <svg class="envelope-lace envelope-lace-flap" viewBox="0 0 240 150" aria-hidden="true">
             <path d="M10 16c24 10 36 28 34 52 16-16 38-22 62-14M230 16c-24 10-36 28-34 52-16-16-38-22-62-14" />

@@ -262,6 +262,7 @@ html[lang="ar"] .verse-line {
   overflow: hidden;
   border-radius: 0.28rem;
   background: #f3e6d4;
+  transform: translateZ(0);
   box-shadow:
     0 1px 0 rgba(255, 252, 247, 0.85) inset,
     0 -2px 0 rgba(146, 112, 68, 0.16) inset,
@@ -310,7 +311,8 @@ html[lang="ar"] .verse-line {
   align-items: stretch;
   justify-content: center;
   opacity: 0;
-  transform: translateY(58%);
+  transform: translate3d(0, 62%, 0);
+  will-change: transform, opacity;
 }
 
 .envelope-letter-frame {
@@ -345,11 +347,31 @@ html[lang="ar"] .verse-line {
   z-index: 4;
   transform-origin: 50% 0;
   transform-style: preserve-3d;
+  clip-path: polygon(0 0, 100% 0, 50% 64%);
+  background:
+    var(--paper-grain),
+    linear-gradient(180deg, #fffaf3, #f1e2cc);
+  background-blend-mode: multiply, normal;
+  will-change: transform;
+}
+
+.envelope-flap-face,
+.envelope-flap-back {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 64%);
+}
+
+.envelope-flap-back {
+  background:
+    var(--paper-grain),
+    linear-gradient(180deg, #ead8c0, #d8c09e);
+  background-blend-mode: multiply, normal;
+  transform: rotateX(180deg);
+  backface-visibility: hidden;
 }
 
 .envelope-flap-face {
-  position: absolute;
-  inset: 0;
   background:
     var(--paper-grain),
     linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 26%),
@@ -357,7 +379,6 @@ html[lang="ar"] .verse-line {
     linear-gradient(225deg, transparent 49.35%, rgba(150, 112, 62, 0.5) 50%, transparent 50.65%),
     linear-gradient(180deg, #fffaf3, #f1e2cc);
   background-blend-mode: multiply, normal, normal, normal, normal;
-  clip-path: polygon(0 0, 100% 0, 50% 64%);
 }
 
 .envelope-front {
@@ -437,34 +458,35 @@ html[lang="ar"] .verse-line {
 }
 
 .envelope-scene.is-opening {
-  animation: envelope-away 0.7s 5.05s ease forwards;
+  animation: envelope-away 0.8s 5.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   cursor: default;
 }
 
 .envelope-scene.is-opening .envelope {
   overflow: visible;
-  animation: envelope-lift 1.4s ease both;
+  animation: envelope-lift 1.8s cubic-bezier(0.22, 0.7, 0.2, 1) both;
 }
 
 .envelope-scene.is-opening .envelope-copy {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 .envelope-scene.is-opening .envelope-cast {
-  animation: cast-fade 0.7s 0.28s ease forwards;
+  animation: cast-fade 0.8s 0.18s ease forwards;
 }
 
 .envelope-scene.is-opening .envelope-seal {
-  animation: seal-lift 0.7s ease forwards;
+  animation: seal-lift 0.62s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
 }
 
 .envelope-scene.is-opening .envelope-flap {
-  animation: flap-open 2.1s 0.3s cubic-bezier(0.22, 0.68, 0.2, 1) forwards;
+  animation: flap-open 2.35s 0.28s cubic-bezier(0.33, 0.08, 0.18, 1) forwards;
 }
 
 .envelope-scene.is-opening .envelope-letter {
-  animation: letter-rise 2.4s 2.05s cubic-bezier(0.16, 0.78, 0.22, 1) forwards;
+  animation: letter-rise 2.7s 1.95s cubic-bezier(0.18, 0.72, 0.16, 1) forwards;
 }
 
 @keyframes flap-open {
@@ -472,17 +494,21 @@ html[lang="ar"] .verse-line {
     z-index: 4;
     transform: rotateX(0deg);
   }
-  46% {
+  18% {
     z-index: 4;
-    transform: rotateX(-86deg);
+    transform: rotateX(-16deg);
   }
-  54% {
+  48% {
+    z-index: 4;
+    transform: rotateX(-89deg);
+  }
+  52% {
     z-index: 1;
-    transform: rotateX(-102deg) translateZ(-2px);
+    transform: rotateX(-96deg) translateZ(-1px);
   }
   100% {
     z-index: 1;
-    transform: rotateX(-158deg) translateZ(-2px);
+    transform: rotateX(-162deg) translateZ(-1px);
   }
 }
 
@@ -490,44 +516,53 @@ html[lang="ar"] .verse-line {
   0% {
     z-index: 2;
     opacity: 0;
-    transform: translateY(58%);
+    transform: translate3d(0, 62%, 0);
   }
-  14% {
+  12% {
     z-index: 6;
     opacity: 1;
-    transform: translateY(40%) translateZ(4px);
+    transform: translate3d(0, 46%, 2px);
+  }
+  78% {
+    z-index: 6;
+    opacity: 1;
+    transform: translate3d(0, -18%, 3px);
   }
   100% {
     z-index: 6;
     opacity: 1;
-    transform: translateY(-24%) translateZ(4px);
+    transform: translate3d(0, -22%, 3px);
   }
 }
 
 @keyframes envelope-lift {
   0% {
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
-    transform: translateY(-8px) scale(1.02);
+    transform: translate3d(0, -6px, 0) scale(1.015);
   }
 }
 
 @keyframes envelope-away {
   to {
     opacity: 0;
-    transform: translateY(22px) scale(0.97);
+    transform: translate3d(0, 16px, 0) scale(0.98);
   }
 }
 
 @keyframes seal-lift {
-  from {
+  0% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
-  to {
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -58%) scale(1.04) rotate(-6deg);
+  }
+  100% {
     opacity: 0;
-    transform: translate(-50%, -58%) scale(0.92);
+    transform: translate(-50%, -78%) scale(0.9) rotate(-10deg);
   }
 }
 

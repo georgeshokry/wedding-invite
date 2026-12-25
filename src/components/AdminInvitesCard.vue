@@ -21,6 +21,7 @@ const form = defineModel<{
   guestName: string
   guestNameAr: string
   gender: GuestGender | ''
+  requireOtp: boolean
 }>('form', { required: true })
 
 const statusCounts = computed(() => ({
@@ -128,7 +129,12 @@ defineExpose({ finishEdit })
           </label>
         </div>
       </fieldset>
-      <div class="flex items-end">
+      <label class="flex items-center gap-2 rounded-2xl border border-[#e2d0b6] bg-white/70 px-4 py-3 sm:col-span-2">
+        <input v-model="form.requireOtp" type="checkbox" />
+        <AdminIcon name="lock" class="h-4 w-4 text-[#9a7340]" />
+        {{ tx('requireOtp') }}
+      </label>
+      <div class="flex items-end sm:col-span-2">
         <button class="btn btn-primary min-h-12 w-full px-5 py-3" type="submit" :disabled="creating" :aria-busy="creating">
           <RingLoader v-if="creating" size="sm" tone="light" />
           <template v-else>
@@ -279,7 +285,7 @@ defineExpose({ finishEdit })
                 {{ tx('inviteOtp') }}
               </dt>
               <dd class="mt-2 flex flex-wrap items-center justify-between gap-3">
-                <span class="font-display text-3xl tracking-[0.28em] text-[#2a181c]" dir="ltr">{{ invite.otp || '—' }}</span>
+                <span class="font-display text-3xl tracking-[0.28em] text-[#2a181c]" dir="ltr">{{ invite.otp || tx('otpNotRequired') }}</span>
                 <button
                   class="btn btn-secondary min-h-9 min-w-24 px-3 py-1.5 text-sm"
                   type="button"
@@ -318,11 +324,11 @@ defineExpose({ finishEdit })
                 <AdminIcon name="share" class="h-4 w-4" />
                 {{ tx('inviteShare') }}
               </dt>
-              <dd class="mt-1 whitespace-pre-wrap break-words text-sm leading-7 text-[#5b433c]" dir="auto">{{ invite.otp ? inviteShareText(invite, locale) : '—' }}</dd>
+              <dd class="mt-1 whitespace-pre-wrap break-words text-sm leading-7 text-[#5b433c]" dir="auto">{{ inviteShareText(invite, locale) }}</dd>
               <button
                 class="btn btn-secondary mt-3 min-h-9 min-w-24 px-3 py-1.5 text-sm"
                 type="button"
-                :disabled="!invite.otp || copyingId === invite.id"
+                :disabled="copyingId === invite.id"
                 :aria-busy="copyingId === invite.id"
                 @click="emit('copy', invite)"
               >
