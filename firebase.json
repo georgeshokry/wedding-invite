@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "edition": "enterprise",
+    "database": "invites",
+    "location": "eur3"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Wedding Invite",
+        "supportEmail": "georgeshokry5@gmail.com",
+        "authorizedRedirectUris": ["http://localhost", "https://wedding-invite-gm.firebaseapp.com"]
+      }
+    },
+    "authorizedDomains": [
+      "localhost",
+      "127.0.0.1",
+      "wedding-invite-gm.firebaseapp.com",
+      "wedding-invite-gm.web.app"
+    ]
+  }
+}

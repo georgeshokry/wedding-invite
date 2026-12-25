@@ -1,0 +1,406 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: invites
+    // Document ID: unguessable 12-character invite id
+    // Fields:
+    //   - guestName: string (required, 1-80)
+    //   - guestNameAr: string (required, 0-80)
+    //   - gender: string (male|female on new invites)
+    //   - slug: string (required, 1-80)
+    //   - maxGuests: int (required, 1-10)
+    //   - rsvpStatus: string (required, pending|attending|declined)
+    //   - attendingCount: int (required, 0-maxGuests)
+    //   - note: string (required, 0-400)
+    //   - opened: bool (required)
+    //   - wished: bool (optional on older invites, required on new invites)
+    //   - otp: string (optional on older invites, 6 digits, required on new invites)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: inviteCodes
+    // Document ID: the 6-digit invitation OTP
+    // Fields:
+    //   - inviteId: string (required, 12 chars)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Guests can read one invite code when they know the OTP. Listing codes is
+    // reserved for signed-in admin accounts. The OTP is also stored on the invite
+    // so the admin desk can show it.
+    //
+    // Collection: settings
+    // Document ID: wedding
+    // Fields:
+    //   - startsAt: timestamp (required)
+    //   - venueEn: string (required, 1-80)
+    //   - venueAr: string (required, 1-80)
+    //   - addressEn: string (required, 1-120)
+    //   - addressAr: string (required, 1-120)
+    //   - mapsUrl: string (optional, empty or a Google Maps https link, max 1000)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: settings
+    // Document ID: hands | couple
+    // Fields:
+    //   - src: string (required, JPEG data URL, 32-900000 chars)
+    //   - updatedAt: timestamp (required)
+    //
+    // Guests are not signed in. The wedding date, place, and the two main
+    // pictures are public invitation details, so these documents may be read
+    // by anyone. Only the verified owner can create or update them.
+    //
+    // Collection: admins
+    // Document ID: the admin email in lowercase
+    // Fields:
+    //   - email: string (required, same as the document ID, 6-120)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // The owner email stays in these rules. Extra admins are the emails the
+    // owner adds here after creating those accounts in Firebase Authentication.
+    // A signed-in user may read only their own admin document, so the desk can
+    // check access without listing every admin email.
+    //
+    // Collection: wishes
+    // Document ID: the 12-character invite id for new wishes.
+    // Older wishes may still use an auto id.
+    // Fields:
+    //   - inviteId: string (required, 12 chars)
+    //   - guestName: string (required, 1-80)
+    //   - message: string (required, 1-400)
+    //   - hidden: bool (required)
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Guests open a unique invitation URL or enter the invitation OTP.
+    // Knowing the invite id is the capability that lets them read that
+    // invitation, RSVP, and leave one wish.
+    // A new wish is stored at wishes/{inviteId} and marks that invite wished.
+    // The guest who holds that invite id may delete their own visible wish and
+    // clear the wished flag, then write again. A hidden wish stays locked.
+    // Listing invitations is reserved for signed-in admin accounts.
+    // ===============================================================
+
+    function signedInEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function adminAccountReady() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && (
+          request.auth.token.email_verified == true
+          || request.auth.token.firebase.sign_in_provider == 'password'
+        );
+    }
+
+    function isOwner() {
+      return adminAccountReady()
+        && signedInEmail() == 'georgeshokry5@gmail.com';
+    }
+
+    function isListedAdmin() {
+      return adminAccountReady()
+        && exists(/databases/$(database)/documents/admins/$(signedInEmail()));
+    }
+
+    function isAdmin() {
+      return isOwner() || isListedAdmin();
+    }
+
+    function isValidAdminEmail(email) {
+      return email is string
+        && email.size() >= 6
+        && email.size() <= 120
+        && email.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && isValidAdminEmail(data.email)
+        && data.createdAt is timestamp;
+    }
+
+    function inviteFields() {
+      return ['guestName', 'guestNameAr', 'slug', 'maxGuests', 'rsvpStatus', 'attendingCount', 'note', 'opened', 'createdAt', 'updatedAt'];
+    }
+
+    function hasValidGender(data) {
+      return !('gender' in data) || data.gender in ['male', 'female'];
+    }
+
+    function hasValidWished(data) {
+      return !('wished' in data) || data.wished is bool;
+    }
+
+    function hasValidOtp(data) {
+      return !('otp' in data)
+        || (data.otp is string && data.otp.matches('^[0-9]{6}$'));
+    }
+
+    function isValidInviteCode(data) {
+      return data.keys().hasAll(['inviteId', 'createdAt'])
+        && data.keys().hasOnly(['inviteId', 'createdAt'])
+        && data.inviteId is string
+        && data.inviteId.size() == 12
+        && data.createdAt is timestamp;
+    }
+
+    function inviteAlreadyWished(data) {
+      return data.get('wished', false) == true;
+    }
+
+    function wishFields() {
+      return ['inviteId', 'guestName', 'message', 'hidden', 'createdAt'];
+    }
+
+    function settingsFields() {
+      return ['startsAt', 'venueEn', 'venueAr', 'addressEn', 'addressAr', 'updatedAt'];
+    }
+
+    function isValidMapsUrl(value) {
+      return value is string
+        && value.size() <= 1000
+        && (
+          value.size() == 0
+          || value.matches('^https://maps\\.google\\.com/.*')
+          || value.matches('^https://(www\\.)?google\\.com/maps([/?#].*)?$')
+          || value.matches('^https://maps\\.app\\.goo\\.gl/.+')
+          || value.matches('^https://goo\\.gl/maps/.+')
+          || value.matches('^https://g\\.co/.+')
+        );
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(settingsFields())
+        && data.keys().hasOnly(settingsFields().concat(['mapsUrl']))
+        && data.startsAt is timestamp
+        && data.venueEn is string
+        && data.venueEn.size() >= 1
+        && data.venueEn.size() <= 80
+        && data.venueAr is string
+        && data.venueAr.size() >= 1
+        && data.venueAr.size() <= 80
+        && data.addressEn is string
+        && data.addressEn.size() >= 1
+        && data.addressEn.size() <= 120
+        && data.addressAr is string
+        && data.addressAr.size() >= 1
+        && data.addressAr.size() <= 120
+        && (!('mapsUrl' in data) || isValidMapsUrl(data.mapsUrl))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll(['src', 'updatedAt'])
+        && data.keys().hasOnly(['src', 'updatedAt'])
+        && data.src is string
+        && data.src.size() >= 32
+        && data.src.size() <= 900000
+        && data.src.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll(inviteFields())
+        && data.keys().hasOnly(inviteFields().concat(['gender', 'wished', 'otp']))
+        && hasValidGender(data)
+        && hasValidOtp(data)
+        && data.guestName is string
+        && data.guestName.size() >= 1
+        && data.guestName.size() <= 80
+        && data.guestNameAr is string
+        && data.guestNameAr.size() <= 80
+        && data.slug is string
+        && data.slug.size() >= 1
+        && data.slug.size() <= 80
+        && data.maxGuests is int
+        && data.maxGuests >= 1
+        && data.maxGuests <= 10
+        && data.rsvpStatus in ['pending', 'attending', 'declined']
+        && data.attendingCount is int
+        && data.attendingCount >= 0
+        && data.attendingCount <= data.maxGuests
+        && data.note is string
+        && data.note.size() <= 400
+        && data.opened is bool
+        && hasValidWished(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWish(data) {
+      return data.keys().hasAll(wishFields())
+        && data.keys().hasOnly(wishFields())
+        && data.inviteId is string
+        && data.inviteId.size() == 12
+        && data.guestName is string
+        && data.guestName.size() >= 1
+        && data.guestName.size() <= 80
+        && data.message is string
+        && data.message.size() >= 1
+        && data.message.size() <= 400
+        && data.hidden is bool
+        && data.createdAt is timestamp;
+    }
+
+    function guestInviteFieldsUnchanged() {
+      return request.resource.data.guestName == resource.data.guestName
+        && request.resource.data.guestNameAr == resource.data.guestNameAr
+        && request.resource.data.get('gender', '') == resource.data.get('gender', '')
+        && request.resource.data.slug == resource.data.slug
+        && request.resource.data.maxGuests == resource.data.maxGuests
+        && request.resource.data.get('otp', '') == resource.data.get('otp', '')
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.opened == true
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function guestInviteUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['rsvpStatus', 'attendingCount', 'note', 'opened', 'updatedAt'])
+        && guestInviteFieldsUnchanged()
+        && request.resource.data.get('wished', false) == resource.data.get('wished', false);
+    }
+
+    function guestWishLock(inviteId) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['wished', 'opened', 'updatedAt'])
+        && guestInviteFieldsUnchanged()
+        && inviteAlreadyWished(resource.data) == false
+        && request.resource.data.wished == true
+        && request.resource.data.rsvpStatus == resource.data.rsvpStatus
+        && request.resource.data.attendingCount == resource.data.attendingCount
+        && request.resource.data.note == resource.data.note
+        && getAfter(/databases/$(database)/documents/wishes/$(inviteId)).data.inviteId == inviteId
+        && getAfter(/databases/$(database)/documents/wishes/$(inviteId)).data.guestName == resource.data.guestName
+        && getAfter(/databases/$(database)/documents/wishes/$(inviteId)).data.hidden == false;
+    }
+
+    function guestWishUnlock(inviteId) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['wished', 'opened', 'updatedAt'])
+        && guestInviteFieldsUnchanged()
+        && inviteAlreadyWished(resource.data) == true
+        && request.resource.data.wished == false
+        && request.resource.data.rsvpStatus == resource.data.rsvpStatus
+        && request.resource.data.attendingCount == resource.data.attendingCount
+        && request.resource.data.note == resource.data.note
+        && !existsAfter(/databases/$(database)/documents/wishes/$(inviteId));
+    }
+
+    function guestOwnWishDelete(wishId) {
+      return wishId.size() == 12
+        && wishId == resource.data.inviteId
+        && resource.data.hidden == false
+        && exists(/databases/$(database)/documents/invites/$(wishId))
+        && getAfter(/databases/$(database)/documents/invites/$(wishId)).data.get('wished', false) == false;
+    }
+
+    match /invites/{inviteId} {
+      allow get: if inviteId.size() == 12;
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && inviteId.size() == 12
+        && isValidInvite(request.resource.data)
+        && request.resource.data.rsvpStatus == 'pending'
+        && request.resource.data.attendingCount == 0
+        && request.resource.data.opened == false
+        && request.resource.data.note == ''
+        && request.resource.data.gender in ['male', 'female']
+        && request.resource.data.wished == false
+        && request.resource.data.otp is string
+        && request.resource.data.otp.matches('^[0-9]{6}$')
+        && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.otp)).data.inviteId == inviteId;
+      allow update: if isValidInvite(request.resource.data) && (
+        (
+          isAdmin()
+          && (
+            request.resource.data.get('otp', '') == resource.data.get('otp', '')
+            || (
+              !('otp' in resource.data)
+              && request.resource.data.otp is string
+              && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.otp)).data.inviteId == inviteId
+            )
+          )
+        )
+        || guestInviteUpdate()
+        || guestWishLock(inviteId)
+        || guestWishUnlock(inviteId)
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /inviteCodes/{otp} {
+      allow get: if otp.matches('^[0-9]{6}$');
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && otp.matches('^[0-9]{6}$')
+        && isValidInviteCode(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data.otp == otp;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{adminEmail} {
+      allow get: if isAdmin()
+        || (request.auth != null
+          && request.auth.token.email is string
+          && signedInEmail() == adminEmail);
+      allow list: if isAdmin();
+      allow create: if isOwner()
+        && isValidAdminEmail(adminEmail)
+        && adminEmail != 'georgeshokry5@gmail.com'
+        && isValidAdmin(request.resource.data)
+        && request.resource.data.email == adminEmail
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner()
+        && adminEmail != 'georgeshokry5@gmail.com';
+    }
+
+    match /settings/{settingId} {
+      allow get: if settingId in ['wedding', 'hands', 'couple'];
+      allow list: if false;
+      allow create, update: if isAdmin() && (
+        (settingId == 'wedding' && isValidSettings(request.resource.data))
+        || (settingId in ['hands', 'couple'] && isValidPhoto(request.resource.data))
+      );
+      allow delete: if false;
+    }
+
+    match /wishes/{wishId} {
+      allow get: if isAdmin()
+        || !exists(/databases/$(database)/documents/wishes/$(wishId))
+        || resource.data.hidden == false;
+      allow list: if isAdmin()
+        || (resource.data.hidden == false);
+      allow create: if wishId == request.resource.data.inviteId
+        && wishId.size() == 12
+        && isValidWish(request.resource.data)
+        && request.resource.data.hidden == false
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/invites/$(request.resource.data.inviteId))
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data.guestName
+          == request.resource.data.guestName
+        && inviteAlreadyWished(get(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data) == false
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data.wished == true;
+      allow update: if isAdmin()
+        && isValidWish(request.resource.data)
+        && request.resource.data.inviteId == resource.data.inviteId
+        && request.resource.data.guestName == resource.data.guestName
+        && request.resource.data.message == resource.data.message
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']);
+      allow delete: if isAdmin() || guestOwnWishDelete(wishId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
