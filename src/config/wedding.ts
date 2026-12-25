@@ -4,6 +4,10 @@ export const wedding = {
     one: { en: 'George', ar: 'جورج' },
     two: { en: 'Nancy', ar: 'نانسي' },
   },
+  fathers: {
+    one: { en: 'Mr. Shokry Bakhit', ar: 'أ/ شكرى بخيت' },
+    two: { en: 'Mr. Samir Zakhry', ar: 'أ/ سمير زخرى' },
+  },
   coverPhoto: {
     src: '/photos/hands.jpg',
     fallback: '/photos/cover-placeholder.svg',
@@ -24,8 +28,8 @@ export const wedding = {
   },
   mapsUrl: 'https://maps.google.com/?q=Cairo+Egypt',
   note: {
-    en: 'Your presence is the gift. Kindly reply with this personal invitation.',
-    ar: 'حضوركم هو أجمل هدية. نرجو تأكيد الحضور من خلال هذه الدعوة الخاصة.',
+    en: ['Your presence is the gift.', 'Kindly reply with this personal invitation.'],
+    ar: ['حضوركم هو أجمل هدية.', 'نرجو تأكيد الحضور من خلال هذه الدعوة الخاصة.'],
   },
   verse: {
     ar: 'كَالسَّوْسَنَةِ بَيْنَ الشَّوْكِ كَذَلِكَ حَبِيبَتِي بَيْنَ الْبَنَاتِ',

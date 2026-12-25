@@ -80,12 +80,6 @@ const guestLabel = computed(() => {
   return invite.value.guestName
 })
 
-const dearLabel = computed(() => {
-  if (locale.value === 'ar' && invite.value?.gender === 'female') return tx('dearFemale')
-  if (locale.value === 'ar' && invite.value?.gender === 'male') return tx('dearMale')
-  return tx('dear')
-})
-
 function stopWishWatch() {
   stopWishes?.()
   stopWishes = undefined
@@ -447,7 +441,7 @@ onUnmounted(() => {
       </section>
 
       <div v-else-if="invite" class="space-y-5 px-4 pt-[32vh] pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-6 sm:pt-[40vh]">
-        <InvitationCard :dear-label="dearLabel" :guest-label="guestLabel" />
+        <InvitationCard :guest-label="guestLabel" />
         <CountdownCard :starts-at="details.startsAt" />
         <EventDetailsCard :details="details" :photo-src="couplePhoto" />
         <RsvpCard :invite="invite" :status="status" :busy="rsvpBusy" @submit="submitRsvp" />

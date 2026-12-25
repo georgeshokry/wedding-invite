@@ -187,6 +187,20 @@ html[lang="ar"] .verse-line {
   font-weight: 700;
 }
 
+.fathers-card {
+  container-type: inline-size;
+}
+
+.fathers-names {
+  font-size: min(1.25rem, calc((100cqi - 1.25rem) / 15.2));
+}
+
+@media (min-width: 640px) {
+  .fathers-names {
+    font-size: min(1.875rem, calc((100cqi - 2.5rem) / 15.2));
+  }
+}
+
 .paper {
   background-color: #fbf6ee;
   background-image:
